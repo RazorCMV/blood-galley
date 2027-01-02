@@ -30,7 +30,7 @@ priv fn order_marks(mut flat: Vec<std.text.Char>) {
     }
 }
 
-priv fn nfc(text: str) -> str {
+pub fn nfc(text: str) -> str {
     let flat: Vec<std.text.Char> = []
     for c in text.chars() {
         if c < 0x80 { flat.push(c) } else { decompose_into(mut flat, c) }

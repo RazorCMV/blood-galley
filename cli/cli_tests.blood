@@ -103,6 +103,8 @@ test "fonts are inspected, subset and embedded" {
         assert messages.contains("face.ttf: 4 glyphs, 2000 units per em, can be embedded, but has no digits for page numbers\n")
         assert messages.contains("wide.ttf: 4 glyphs, 1000 units per em, can be embedded, but the digits are too wide for page numbers\n")
         assert command("subset face.ttf text small.ttf") == 0 && command("font small.ttf") == 1
+        std.sys.write_text("marked", "\u{2126}\u{ad}\u{200b}A")?
+        assert command("subset face.ttf marked marked.ttf") == 0
         std.sys.write_text("source.gal", "Text")?
         assert command("build source.gal book.pdf") == 0
         let book = std.sys.Fs.read("book.pdf")?
