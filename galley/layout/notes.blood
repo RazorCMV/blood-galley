@@ -2,6 +2,8 @@ namespace galley
 
 priv const NOTE_SEPARATOR: u64 = 14
 priv const NOTE_GAP: u64 = 6
+priv const ENDNOTES_DROP: u64 = 44
+priv const ENDNOTE_GAP: u64 = 10
 
 priv struct NoteLink { row: u64, url: str, x: u64, width: u64 }
 
@@ -9,6 +11,7 @@ priv struct NotePlan { marker: str, rows: Vec<str>, links: Vec<NoteLink>, height
 
 priv fn plan_notes(m: Manuscript, faces: galley.text.Faces) -> Vec<NotePlan> fails { Error } {
     let paper = m.settings.paper
+    let above = if m.settings.notes is .Foot { NOTE_SEPARATOR + NOTE_GAP } else { ENDNOTES_DROP + ENDNOTE_GAP }
     let plans: Vec<NotePlan> = []
     for i in 0..m.notes.len() {
         let line = m.notes[i].line
@@ -59,7 +62,7 @@ priv fn plan_notes(m: Manuscript, faces: galley.text.Faces) -> Vec<NotePlan> fai
             rows.push(std.text.join(row_texts, " "))
         }
         let height = rows.len() * NOTE.leading
-        if height + 54 > paper.body() { fail .Line { line, message: "the note is taller than a page" } }
+        if height + above > paper.body() { fail .Line { line, message: "the note is taller than a page" } }
         plans.push(NotePlan { marker, rows, links, height, line })
     }
     plans
@@ -117,13 +120,13 @@ priv fn place_endnotes(mut c: Composer, faces: galley.text.Faces, title: str, li
     c.book.anchors.push(Anchor { title: title.clone(), chapter: true, page: c.book.pages.len(), top: paper.top })
     let y = paper.bottom
     for note in 0..c.notes.len() {
-        if y + 10 + c.notes[note].height > paper.bottom {
+        if y + ENDNOTE_GAP + c.notes[note].height > paper.bottom {
             let page = Page { role: .Chapter { title: title.clone() } }
             page.runs.push(plain_run(faces, .Chapter, style, 0, paper.top + 26, title, .Some(line)))
             c.book.pages.push(page)
-            y = paper.top + 44
+            y = paper.top + ENDNOTES_DROP
         }
-        y += 10
+        y += ENDNOTE_GAP
         let page = c.book.pages.len() - 1
         place_note(mut c, faces, note, page, y)
         y += c.notes[note].height

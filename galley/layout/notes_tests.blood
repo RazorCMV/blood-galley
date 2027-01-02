@@ -40,6 +40,14 @@ test "a call and its note cross the page turn together" {
     assert refusal("@paper a5\n@notes foot\nA[^a] B[^b].\n@note a ${digits(18)}\n@note b ${digits(18)}") == "line 3: the text and its footnotes do not fit on one page"
 }
 
+test "a footnote may fill the page below the line that calls it" {
+    let row = "${std.text.repeat("M", 17)} "
+    let book = set("@paper a5\n@notes foot\nPlan[^a].\n@note a ${std.text.repeat(row, 30)}")?
+    assert book.pages.len() == 1 && book.pages[0].footnotes == [0]
+    assert refusal("@paper a5\n@notes foot\nPlan[^a].\n@note a ${std.text.repeat(row, 32)}").starts_with("line ")
+    assert refusal("@paper a5\nPlan[^a].\n@note a ${std.text.repeat(row, 30)}") == "line 3: the note is taller than a page"
+}
+
 test "endnotes follow the text on their own page and continue whole" {
     let calls = ""
     let notes = ""
