@@ -11,7 +11,9 @@ priv struct Spelling { subject: u64, words: Vec<str> }
 priv fn term_word(word: str) -> str {
     let clean = galley.text.without_zero_width(word)
     let (start, end) = galley.text.without_marks(clean)
-    std.text.ascii_lower_str(clean[start..end].clone())
+    let folded = ""
+    for char in clean[start..end].chars() { folded.push_scalar(std.text.fold_char(char)) }
+    folded
 }
 
 priv const JOINERS: str = "—–…/"

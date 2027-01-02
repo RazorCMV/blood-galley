@@ -219,6 +219,9 @@ test "fields have unique names and take their values from the header" {
 test "terms fold case, trim punctuation and refuse repeats" {
     assert term_word("(South-East)") == "south-east" && term_word("ship's") == "ship's"
     assert term_word("“Morning!”") == "morning" && term_word("C++") == "c++" && term_word("Räka") == "räka"
+    assert term_word("ȘCOALĂ") == "școală" && term_word("École") == "école" && term_word("Ось") == "ось"
+    let m = Manuscript.parse("@term Țiglă\nO țiglă, ȚIGLĂ și tigla.")?
+    assert [word.subjects.len() for word in m.blocks[0].words] == [0, 1, 1, 0, 0]
     for term in ["@term", "@term | rest", "@term a |", "@term a || b", "@term ?!", "@term One | ONE", "Late\n@term a"] {
         assert refusal("$term\nText").starts_with("line ")
     }
