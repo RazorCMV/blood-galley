@@ -37,7 +37,7 @@ test "sections under a chapter are indented in the contents" {
 test "front matter that cannot be set is refused at its setting" {
     assert refusal("@contents\n# Alone") == "line 1: @contents needs a chapter or section"
     assert refusal("@paper a5\n@cover${std.text.repeat(" West", 40)}\nText") == "line 2: the cover text is taller than the page"
-    assert refusal("@cover West\n@author Ω\nText").starts_with("line 1") && refusal("@author Ω\nText") == "accepted"
+    assert refusal("@cover West\n@author Ω\nText").starts_with("line 2") && refusal("@author Ω\nText") == "accepted"
 }
 
 test "running heads name the book on the left and the chapter on the right" {

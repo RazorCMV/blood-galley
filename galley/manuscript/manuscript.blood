@@ -13,6 +13,7 @@ pub struct Settings {
     pub design: Design = .Report
     pub title: Option<str> = .None
     pub author: Option<str> = .None
+    pub author_line: u64 = 1
     pub subject: Option<str> = .None
     pub language: Option<str> = .None
     pub cover: Option<u64> = .None
@@ -152,7 +153,7 @@ priv fn Manuscript.each_text(m: Manuscript, visit: (str, u64) -> ()) {
     let settings = m.settings
     if settings.cover is .Some(line) {
         visit(settings.title ?? "", line)
-        visit(settings.author ?? "", line)
+        visit(settings.author ?? "", settings.author_line)
     }
     if settings.contents is .Some(contents) { visit(contents.title ?? CONTINUED, contents.line) }
     if settings.index is .Some(index) {

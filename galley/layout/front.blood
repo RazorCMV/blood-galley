@@ -2,7 +2,7 @@ namespace galley
 
 priv const ENTRY_LINE: galley.pdf.Ink = galley.pdf.Ink { red: 89, green: 92, blue: 91 }
 
-priv fn place_cover(mut book: Book, faces: galley.text.Faces, line: u64) fails { Error } {
+priv fn place_cover(mut book: Book, faces: galley.text.Faces, line: u64, author_line: u64) fails { Error } {
     let page = Page { role: .Cover }
     let middle = book.paper.width / 2 - book.paper.margin
     let y = book.paper.height / 3
@@ -16,7 +16,7 @@ priv fn place_cover(mut book: Book, faces: galley.text.Faces, line: u64) fails {
     if book.author is .Some(author) {
         y += 26
         let style = galley.text.Style { face: .Roman, size: 16, leading: 22 }
-        center(mut page, faces, book.paper, .Text, style, author, mut y, line)?
+        center(mut page, faces, book.paper, .Text, style, author, mut y, author_line)?
     }
     book.pages.push(page)
     open_right_page(mut book)

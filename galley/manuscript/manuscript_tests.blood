@@ -118,6 +118,9 @@ test "an empty or unfinished manuscript is refused at its line" {
     assert refusal("\n ") == "line 1: the manuscript is empty"
     assert refusal("---\n---") == "line 1: the manuscript has only page breaks"
     assert refusal("one\n##") == "line 2: missing text after ##"
+    assert refusal("@cover Plan\n@author Ștefan\nText") == "line 2: the built-in fonts have no 'Ș' (U+0218)"
+    assert refusal("@author Ana\n@cover Ștefan\nText").starts_with("line 2: ")
+    assert refusal("@paper a5\n@cover Plan\n@author ${std.text.repeat("M", 60)}\nText").starts_with("line 3: ")
     assert refusal("plain\n\nΩ") == "line 3: the built-in fonts have no 'Ω' (U+03A9)"
     assert refusal("Text\n@chaptr North") == "line 2: unknown command @chaptr"
     assert refusal("Write to\n@Ada or a@b.c") == "accepted" && refusal("@Paper or @ alone\n@") == "accepted"

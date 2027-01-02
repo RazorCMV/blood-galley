@@ -82,7 +82,7 @@ priv fn compose(m: Manuscript, faces: galley.text.Faces, folios: [u64]) -> Book 
             subjects: [Subject { name: term.name.clone(), line: term.line } for term in m.terms],
         },
     }
-    if s.cover is .Some(line) { place_cover(mut c.book, faces, line)? }
+    if s.cover is .Some(line) { place_cover(mut c.book, faces, line, s.author_line)? }
     if s.contents is .Some(contents) { place_contents(mut c.book, faces, headings_of(m), contents)? }
     let pieces: Vec<Piece> = []
     for block in m.blocks { pieces.push(set_block(m, faces, folios, block)?) }

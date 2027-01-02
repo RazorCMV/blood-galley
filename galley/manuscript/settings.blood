@@ -27,7 +27,10 @@ priv fn apply_setting(mut p: Parser, setting: Setting, rest: str) fails { Error 
             p.manuscript.settings.cover = .Some(line)
             p.manuscript.settings.title = .Some(galley.text.without_zero_width(unescape(rest)))
         }
-        .Author => p.manuscript.settings.author = .Some(galley.text.without_zero_width(unescape(rest)))
+        .Author => {
+            p.manuscript.settings.author = .Some(galley.text.without_zero_width(unescape(rest)))
+            p.manuscript.settings.author_line = line
+        }
         .Subject => p.manuscript.settings.subject = .Some(galley.text.without_zero_width(unescape(rest)))
         .Language => {
             if !is_language_tag(rest) { fail refuse(p, "@language takes a tag like en or pt-BR") }
