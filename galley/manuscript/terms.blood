@@ -15,6 +15,7 @@ priv fn term_word(word: str) -> str {
 }
 
 priv const JOINERS: str = "—–…/"
+priv const FIXED_SPACES: str = "\u{a0}\u{202f}"
 
 priv fn term_words(word: str) -> Vec<str> {
     let parts: Vec<str> = [""]
@@ -23,7 +24,7 @@ priv fn term_words(word: str) -> Vec<str> {
         if JOINERS.contains(letter) {
             parts.push(letter)
             parts.push("")
-        } else { parts[parts.len() - 1].push(letter) }
+        } else if FIXED_SPACES.contains(letter) { parts.push("") } else { parts[parts.len() - 1].push(letter) }
     }
     let words = [term_word(part) for part in parts]
     [part.clone() for part in words if part != ""]

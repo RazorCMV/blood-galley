@@ -77,6 +77,11 @@ test "a title, a chapter and a section are searched like the text" {
     assert subject.count() == 4 && subject.places[0].line == 2 && subject.places[0].page == 0
 }
 
+test "a no-break space ends a word like any other space" {
+    let subjects = set("@term Old quay\n@term Port\n@term Pier\u{a0}9\nThe old\u{a0}quay, a\u{a0}port and pier 9. Old quay")?.subjects
+    assert [subject.count() for subject in subjects] == [2, 1, 1] && term_words("a\u{202f}port") == ["a", "port"]
+}
+
 test "page numbers never touch the term beside them" {
     let pages = std.text.repeat("wide\n---\n", 40)
     let book = set("@paper a5\n@index x\n@term Wide words in a term | wide\n$pages")?
