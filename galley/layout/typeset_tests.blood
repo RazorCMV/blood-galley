@@ -247,7 +247,29 @@ test "web addresses link without trailing punctuation or on one line only" {
             if link.goal is .Url { url } { urls.push(url.clone()) }
         }
     }
-    assert urls == ["https://example.org/quote", "http://example.net/item"]
+    assert urls == ["https://example.org/quote", "http://example.net/item", "https://example.org/plain"]
+}
+
+test "an address in brackets or quotation marks links and breaks like any other" {
+    let book = set("@paper a5\n@notes foot\nSee (https://example.org/a_(b)), „https://example.org/c”, <https://example.org/d> and (see https://example.org/e).[^n]\n@note n From «https://example.org/f».")?
+    let urls: Vec<str> = []
+    for link in book.pages[0].links {
+        if link.goal is .Url { url } { urls.push(url.clone()) }
+    }
+    assert urls == [
+        "https://example.org/a_(b)", "https://example.org/c", "https://example.org/d", "https://example.org/e", "https://example.org/f",
+    ]
+    let plain = set("@paper a5\nhttps://example.org/a")?.pages[0].links[0].clone()
+    let inside = set("@paper a5\n(https://example.org/a)")?.pages[0].links[0].clone()
+    assert inside.x > plain.x && inside.width <= plain.width + 1
+    let address = "https://www.example.org/library/catalogue/2026/interwar_houses/photographs/drawings/and/surveys"
+    let long = set("@paper a5\nSee ($address) for the plates.")?
+    let parts: u64 = 0
+    for link in long.pages[0].links {
+        assert link.goal == Goal.Url { url: address.clone() }
+        parts += 1
+    }
+    assert parts > 1
 }
 
 test "web links keep balanced closing brackets" {

@@ -45,7 +45,7 @@ Notes are numbered in the order of their calls, so moving a paragraph renumbers 
 
 ## Web addresses
 
-A word that starts with `https://` or `http://` becomes a link to that address in the reading edition, without the punctuation that follows it. An address may continue over two lines, and both parts are links. The pages and imposed sheets keep the address as text without a link.
+A word that starts with `https://` or `http://` becomes a link to that address in the reading edition, without the brackets, quotation marks and punctuation around it. An address may continue over two lines, and both parts are links. The pages and imposed sheets keep the address as text without a link.
 
 ## Contents
 

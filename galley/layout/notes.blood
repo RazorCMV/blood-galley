@@ -42,13 +42,14 @@ priv fn plan_notes(m: Manuscript, faces: galley.text.Faces) -> Vec<NotePlan> fai
                 match galley.text.web_address(words[owner]) {
                     .None => {}
                     .Some(found) => {
-                        let (url, address_end) = found
-                        let stop = std.num.min(address_end, hi)
-                        if lo < stop {
+                        let from = std.num.max(found.start, lo)
+                        let stop = std.num.min(found.end, hi)
+                        if from < stop {
+                            let left = cursor + faces.width(NOTE, words[owner][lo..from])
                             let right = cursor + faces.width(NOTE, words[owner][lo..stop])
                             links.push(NoteLink {
-                                row: r, url, x: cursor / 1000,
-                                width: galley.text.round_up(right) - cursor / 1000,
+                                row: r, url: found.url.clone(), x: left / 1000,
+                                width: galley.text.round_up(right) - left / 1000,
                             })
                         }
                     }

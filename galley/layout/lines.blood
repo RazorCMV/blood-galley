@@ -131,16 +131,17 @@ priv fn set_lines(
                 match galley.text.web_address(word.text) {
                     .None => {}
                     .Some(found) => {
-                        let (url, address_end) = found
-                        let shifted = if !markers[owner].is_empty() && mark_at[owner] < address_end {
-                            address_end + markers[owner].len()
-                        } else { address_end }
+                        let marker = markers[owner].len()
+                        let begin = found.start + if mark_at[owner] <= found.start { marker } else { 0 }
+                        let shifted = found.end + if mark_at[owner] < found.end { marker } else { 0 }
+                        let from = std.num.max(begin, lo)
                         let stop = std.num.min(shifted, hi)
-                        if lo < stop {
+                        if from < stop {
+                            let left = at + faces.width(style, shown[owner][lo..from])
                             let right = at + faces.width(style, shown[owner][lo..stop])
                             links.push(LineLink {
-                                goal: .Url { url }, line: word.line, x: at / 1000,
-                                width: galley.text.round_up(right) - at / 1000,
+                                goal: .Url { url: found.url.clone() }, line: word.line, x: left / 1000,
+                                width: galley.text.round_up(right) - left / 1000,
                             })
                         }
                     }

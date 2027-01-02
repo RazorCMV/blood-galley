@@ -53,10 +53,21 @@ pub fn without_zero_width(text: str) -> str {
     out
 }
 
-priv const ADDRESS_ENDS: str = ".,;:!?)]}\"'”’»…"
+priv const ADDRESS_ENDS: str = ".,;:!?)]}>\"'”’“»…"
+priv const ADDRESS_OPENERS: str = "([{<\"'“‘„«"
 
-priv fn is_address(word: str) -> bool {
-    word.starts_with("https://") || word.starts_with("http://")
+pub struct Address { pub url: str, pub start: u64, pub end: u64 }
+
+priv fn address_start(word: str) -> Option<u64> {
+    let at: u64 = 0
+    for char in word.chars() {
+        let rest = word[at..]
+        if rest.starts_with("https://") || rest.starts_with("http://") { return .Some(at) }
+        let letter = std.text.from_scalar(char)
+        if !ADDRESS_OPENERS.contains(letter) { return .None }
+        at += letter.len()
+    }
+    .None
 }
 
 priv fn trim_address_end(word: str, from: u64) -> u64 {
@@ -80,8 +91,9 @@ priv fn trim_address_end(word: str, from: u64) -> u64 {
     end
 }
 
-pub fn web_address(word: str) -> Option<(str, u64)> {
-    if !is_address(word) { return .None }
+pub fn web_address(whole: str) -> Option<Address> {
+    let start = address_start(whole)?
+    let word = whole[start..]
     let end: u64 = 0
     let at: u64 = 0
     for char in word.chars() {
@@ -92,13 +104,15 @@ pub fn web_address(word: str) -> Option<(str, u64)> {
     }
     let stop = trim_address_end(word, end)
     if stop == 0 { return .None }
-    .Some((without_zero_width(word[..stop]), stop))
+    .Some(Address { url: without_zero_width(word[..stop]), start, end: start + stop })
 }
 
 priv fn natural_parts(word: str) -> Vec<Part> {
     let parts: Vec<Part> = []
-    let url = is_address(word)
-    let prefix: u64 = if word.starts_with("https://") { 8 } else if word.starts_with("http://") { 7 } else { 0 }
+    let address_at = address_start(word)
+    let url = address_at is .Some(_)
+    let opened = address_at ?? 0
+    let prefix: u64 = opened + if word[opened..].starts_with("https://") { 8 } else { 7 }
     let start: u64 = 0
     let at: u64 = 0
     for char in word.chars() {
@@ -183,7 +197,7 @@ pub fn Dictionary.fragments(d: Dictionary, faces: Faces, style: Style, words: [s
             out.push(Fragment { text, word: i, offset: 0, width: faces.width(style, text), joint: .Tie })
             continue
         }
-        let address = is_address(word)
+        let address = address_start(word) is .Some(_)
         for part in natural_parts(word) {
             let split: Vec<str> = if address { Vec.new() } else { d.split(part.text) }
             if split.is_empty() { split.push(part.text.clone()) }
