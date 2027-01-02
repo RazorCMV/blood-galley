@@ -148,6 +148,16 @@ test "tied words share a line and keep the gap between them" {
     assert refusal("@paper a5\n@tie Dr.\n@tie A.\n@inset 144 144\nDr. A. Finch").contains("tied after 'Dr.'")
 }
 
+test "headings and notes keep tied words together and never hyphenate" {
+    assert refusal("@tie Fig.\n@lines 2\n## Fig. 1\nText") == "line 3: the text does not fit exactly 2 lines"
+    assert refusal("@hyphen house-boat\n@lines 2\n## houseboat\nText") == "line 3: the text does not fit exactly 2 lines"
+    for count in 30..60u64 {
+        let filler = std.text.repeat("i ", count)
+        let book = set("@paper a5\n@notes foot\n@tie Fig.\nText[^a]\n@note a ${filler}Fig. 1")?
+        for text in page_texts(book, 0) { assert !text.ends_with("Fig.") }
+    }
+}
+
 test "words keep their manuscript line when a paragraph is joined or split" {
     let runs = set("@paper a5\n@hyphen house-boat\n@inset 144 144\nhouseboat\na")?.pages[0].runs
     assert runs[1].text() == "boat a" && runs[1].line is .Some(4)

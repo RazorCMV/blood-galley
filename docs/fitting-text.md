@@ -36,7 +36,7 @@ Opening bids in pounds
 These go in the header and apply to the whole text:
 
 - `@split 3 2` leaves at least three lines of a paragraph before a page break and two after it. The default is two and two.
-- `@tie Lot` never ends a line between the word Lot and the next word.
+- `@tie Lot` never ends a line between the word Lot and the next word, in headings and notes too.
 - `@hyphen obser-va-tory` lets observatory break at the hyphens. Galley knows no language, so it hyphenates only the words you list. A table, a heading or a note never hyphenates.
 
 A line also breaks after a hyphen typed in the text, after `/`, `.`, `?` and similar signs in a web address, and at a zero width space (U+200B). These breaks add no hyphen, and the zero width space prints nothing.

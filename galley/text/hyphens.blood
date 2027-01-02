@@ -24,6 +24,8 @@ priv struct Part { text: str, joint: Joint, offset: u64 }
 
 pub fn Dictionary.new() -> Dictionary { Dictionary {} }
 
+pub fn Dictionary.only_ties(d: Dictionary) -> Dictionary { Dictionary { ties: d.ties.clone() } }
+
 pub fn Dictionary.hyphenates(d: Dictionary) -> bool { !d.syllables.is_empty() }
 
 pub fn Dictionary.tie(mut d: Dictionary, word: str) -> bool {

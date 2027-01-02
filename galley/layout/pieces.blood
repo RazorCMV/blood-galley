@@ -17,7 +17,7 @@ priv fn set_block(m: Manuscript, faces: galley.text.Faces, folios: [u64], block:
         .Rules { count } => .Rules { count }
         .Field { answer, .. } => set_prompt(faces, m.settings.paper, block, answer)?
         _ if block.kind.is_prose() => .Lines { lines: set_lines(m, faces, folios, block, m.settings.dictionary)? }
-        _ => .Lines { lines: set_lines(m, faces, folios, block, galley.text.Dictionary.new())? }
+        _ => .Lines { lines: set_lines(m, faces, folios, block, m.settings.dictionary.only_ties())? }
     }
 }
 

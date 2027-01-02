@@ -8,6 +8,7 @@ priv struct NoteLink { row: u64, url: str, x: u64, width: u64 }
 priv struct NotePlan { marker: str, rows: Vec<str>, links: Vec<NoteLink>, height: u64, line: u64 }
 
 priv fn plan_notes(m: Manuscript, faces: galley.text.Faces) -> Vec<NotePlan> fails { Error } {
+    let ties = m.settings.dictionary.only_ties()
     let paper = m.settings.paper
     let plans: Vec<NotePlan> = []
     for i in 0..m.notes.len() {
@@ -17,7 +18,7 @@ priv fn plan_notes(m: Manuscript, faces: galley.text.Faces) -> Vec<NotePlan> fai
         let measure = paper.measure - 32
         let words = m.notes[i].text.split_whitespace()
         let paragraph = try {
-            galley.text.Paragraph.new(faces, NOTE, galley.text.Dictionary.new(), words, measure, measure, .Ragged)?
+            galley.text.Paragraph.new(faces, NOTE, ties, words, measure, measure, .Ragged)?
         } catch { misfit => fail .Line { line, message: "$misfit" } }
         let wrapped = try { paragraph.rows()? } catch { misfit => fail .Line { line, message: "$misfit" } }
         let rows: Vec<str> = []
